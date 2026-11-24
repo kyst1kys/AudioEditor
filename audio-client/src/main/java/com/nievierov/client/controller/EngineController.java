@@ -35,7 +35,7 @@ public class EngineController {
         clipsArea.setText("-> Відправка GET на /clips?trackId=" + trackId + "...\n");
         audioApiService.getClipsByTrack(trackId)
                 .thenAccept(res -> Platform.runLater(() -> {
-                    clipsArea.setText(res);
+                    clipsArea.setText(res + "\n\n--- Завантажені кліпи ---\n");
                     try {
                         currentLocalTrack.setId(Long.parseLong(trackId));
                         currentLocalTrack.getAudioClips().clear();
@@ -60,8 +60,14 @@ public class EngineController {
         }
 
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Оберіть WAV файл");
-        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("WAV Audio (*.wav)", "*.wav"));
+        fileChooser.setTitle("Оберіть аудіофайл");
+        fileChooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("Усі підтримувані аудіо (*.wav, *.mp3, *.ogg, *.flac)", "*.wav", "*.mp3", "*.ogg", "*.flac"),
+                new FileChooser.ExtensionFilter("WAV Audio (*.wav)", "*.wav"),
+                new FileChooser.ExtensionFilter("MP3 Audio (*.mp3)", "*.mp3"),
+                new FileChooser.ExtensionFilter("OGG Vorbis (*.ogg)", "*.ogg"),
+                new FileChooser.ExtensionFilter("FLAC Lossless (*.flac)", "*.flac")
+        );
 
         Stage stage = (Stage) clipsArea.getScene().getWindow();
         File selectedFile = fileChooser.showOpenDialog(stage);
@@ -71,11 +77,15 @@ public class EngineController {
                 AudioClip clip = new AudioClip(selectedFile.getAbsolutePath());
                 currentLocalTrack.addClip(clip);
 
+                String clipInfo = String.format("Додано: %s | %.2f сек\n",
+                        clip.getFileDetails(),
+                        clip.getDurationMs() / 1000.0);
+
                 engineStatusLabel.setText("-> Відправка POST на /clips?trackId=" + trackId + "...");
 
                 audioApiService.createClip(trackId, selectedFile.getAbsolutePath(), clip.getDurationMs())
                         .thenAccept(res -> Platform.runLater(() -> {
-                            clipsArea.setText("Відповідь сервера (POST):\n" + res);
+                            clipsArea.setText(clipInfo + "\nВідповідь сервера (POST):\n" + res);
                             engineStatusLabel.setText("Успішно збережено! Кліпів у локальному рушії: " + currentLocalTrack.getAudioClips().size());
                         }))
                         .exceptionally(ex -> {
@@ -91,15 +101,13 @@ public class EngineController {
 
     @FXML
     private void handleMuteToggle() {
-
-
         currentLocalTrack.setIsMuted(muteCheckBox.isSelected());
     }
 
     @FXML
     private void handlePlay() {
         if (currentLocalTrack.getAudioClips().isEmpty()) {
-            engineStatusLabel.setText("Помилка: Додайте хоча б один WAV кліп!");
+            engineStatusLabel.setText("Помилка: Додайте хоча б один аудіокліп!");
             return;
         }
 
@@ -131,28 +139,28 @@ public class EngineController {
     private void parseAndFillClips(String json) throws Exception {
         if (json == null || json.isBlank()) return;
 
-        // Шукаємо де реально починається JSON масив '[' або об'єкт '{'
         int jsonStart = json.indexOf("[");
         if (jsonStart == -1) {
             jsonStart = json.indexOf("{");
         }
 
-        // Якщо JSON-структури немає взагалі — значить там прийшла помилка HTTP
         if (jsonStart == -1) {
             System.err.println("Сервер повернув не JSON: " + json);
             return;
         }
 
-        // Відрізаємо HTTP-заголовки і залишаємо тільки чистий JSON
         String cleanJson = json.substring(jsonStart);
-
         JsonNode rootNode = objectMapper.readTree(cleanJson);
 
         if (rootNode.isArray()) {
             for (JsonNode node : rootNode) {
                 String filePath = node.path("sourceFilePath").asText();
                 if (!filePath.isBlank() && new File(filePath).exists()) {
-                    currentLocalTrack.addClip(new AudioClip(filePath));
+                    AudioClip clip = new AudioClip(filePath);
+                    currentLocalTrack.addClip(clip);
+                    clipsArea.appendText(String.format("• %s | %.2f сек\n",
+                            clip.getFileDetails(),
+                            clip.getDurationMs() / 1000.0));
                 }
             }
         }

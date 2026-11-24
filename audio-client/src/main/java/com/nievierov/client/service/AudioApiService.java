@@ -28,6 +28,16 @@ public class AudioApiService {
         return sendAsync(request);
     }
 
+    public CompletableFuture<String> deleteProject(String projectId) {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(BASE_URL + "/projects/" + projectId)) // перевір, щоб збігалося з твоїм @RequestMapping
+                .DELETE()
+                .build();
+
+        return httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+                .thenApply(response -> "HTTP " + response.statusCode() + "\n" + response.body());
+    }
+
     public CompletableFuture<String> getAllProjects() {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(BASE_URL + "/projects"))

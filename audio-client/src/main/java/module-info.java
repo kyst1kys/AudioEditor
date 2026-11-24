@@ -15,6 +15,7 @@ module com.nievierov.client {
     // 2. Відкриваємо головний пакет та контролери для JavaFX (щоб FXMLLoader завантажував FXML)
     opens com.nievierov.client to javafx.fxml;
     opens com.nievierov.client.controller to javafx.fxml, com.fasterxml.jackson.databind;
+    exports com.nievierov.client.engine.adapter;
 
     // 3. Відкриваємо engine для Jackson (щоб ObjectMapper міг парсити AudioClip та AudioTrack)
 //    opens com.nievierov.client.engine to com.fasterxml.jackson.databind;

@@ -21,7 +21,7 @@
         <Separator prefWidth="200.0" />
 
         <HBox spacing="10.0" alignment="CENTER_LEFT">
-            <Button text="📁 Додати WAV кліп на сервер (POST)" onAction="#handleAddClip"/>
+            <Button text="📁 Додати кліп на сервер (POST)" onAction="#handleAddClip"/>
             <CheckBox fx:id="muteCheckBox" text="Mute track" onAction="#handleMuteToggle"/>
             <Button fx:id="playBtn" text="▶ Play Track" onAction="#handlePlay"/>
             <Button fx:id="stopBtn" text="⏹ Stop" disable="true" onAction="#handleStop"/>

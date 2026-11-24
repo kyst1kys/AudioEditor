@@ -12,6 +12,7 @@ public class ProjectController {
     @FXML private TextField pathField;
     @FXML private TextField sampleRateField;
     @FXML private TextArea projectsArea;
+    @FXML private TextField projectIdField;
 
     private final AudioApiService audioApiService = new AudioApiService();
 
@@ -29,6 +30,26 @@ public class ProjectController {
         projectsArea.setText("-> Відправка POST на /projects...\n");
         audioApiService.createProject(name, path, sampleRate)
                 .thenAccept(res -> Platform.runLater(() -> projectsArea.setText(res)))
+                .exceptionally(ex -> {
+                    Platform.runLater(() -> projectsArea.setText("Помилка: " + ex.getMessage()));
+                    return null;
+                });
+    }
+
+    @FXML
+    private void handleDeleteProject() {
+        String projectId = projectIdField.getText().trim();
+        if (projectId.isBlank()) {
+            projectsArea.setText("Помилка: Вкажіть ID проєкту для видалення!\n");
+            return;
+        }
+
+        projectsArea.setText("-> Відправка DELETE на /projects/" + projectId + "...\n");
+
+        audioApiService.deleteProject(projectId)
+                .thenAccept(res -> Platform.runLater(() -> {
+                    projectsArea.setText("Результат видалення проєкту:\n" + res);
+                }))
                 .exceptionally(ex -> {
                     Platform.runLater(() -> projectsArea.setText("Помилка: " + ex.getMessage()));
                     return null;

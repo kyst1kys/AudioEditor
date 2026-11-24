@@ -1,11 +1,9 @@
 package com.nievierov.client.engine;
 
+import com.nievierov.client.engine.adapter.AudioAdapter;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioInputStream;
 
 @NoArgsConstructor
 @Getter @Setter
@@ -20,24 +18,14 @@ public class AudioClip {
 
     private Long startOffsetMs = 0L;
 
-    private WavAudioAdapter audioAdapter;
+    private AudioAdapter audioAdapter;
+
+    private String fileDetails;
 
     public AudioClip(String sourceFilePath) {
         this.sourceFilePath = sourceFilePath;
-        this.audioAdapter = new WavAudioAdapter(sourceFilePath);
-        this.durationMs = calculateDurationMs();
-    }
-
-    private Long calculateDurationMs() {
-        try (AudioInputStream stream = audioAdapter.getAudioInputStream()) {
-            AudioFormat format = stream.getFormat();
-            long frames = stream.getFrameLength();
-            double durationInSeconds = (double) frames / format.getFrameRate();
-            return (long) (durationInSeconds * 1000);
-
-        } catch (Exception e) {
-            System.err.println("[AudioClip] Помилка під час створення сегменту: " + e.getMessage());
-            return 0L;
-        }
+        this.audioAdapter = AudioAdapter.create(sourceFilePath);
+        this.durationMs = audioAdapter.getDurationMs();
+        this.fileDetails = audioAdapter.getFileDetails();
     }
 }

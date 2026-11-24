@@ -21,7 +21,7 @@ public class AudioTrack {
     private Boolean isMuted = false;
 
     @ManyToOne
-    @JoinColumn(name = "project_id")
+    @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
     @OneToMany(mappedBy = "audioTrack",  cascade = CascadeType.ALL,  orphanRemoval = true)
