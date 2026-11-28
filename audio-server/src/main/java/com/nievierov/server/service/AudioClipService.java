@@ -1,11 +1,11 @@
-package com.nievierov.audio_server.service;
+package com.nievierov.server.service;
 
-import com.nievierov.audio_server.dto.AudioClipDto;
-import com.nievierov.audio_server.dto.AudioClipUpdatedDto;
-import com.nievierov.audio_server.entity.AudioClip;
-import com.nievierov.audio_server.entity.AudioTrack;
-import com.nievierov.audio_server.mapper.AudioClipMapper;
-import com.nievierov.audio_server.repository.AudioClipRepository;
+import com.nievierov.server.dto.AudioClipDto;
+import com.nievierov.server.dto.AudioClipUpdatedDto;
+import com.nievierov.server.entity.AudioClip;
+import com.nievierov.server.entity.AudioTrack;
+import com.nievierov.server.mapper.AudioClipMapper;
+import com.nievierov.server.repository.AudioClipRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

@@ -1,10 +1,8 @@
-package com.nievierov.audio_server.mapper;
+package com.nievierov.server.mapper;
 
-import com.nievierov.audio_server.dto.AudioTrackUpdatedDto;
-import com.nievierov.audio_server.dto.ProjectDto;
-import com.nievierov.audio_server.dto.ProjectUpdatedDto;
-import com.nievierov.audio_server.entity.AudioTrack;
-import com.nievierov.audio_server.entity.Project;
+import com.nievierov.server.dto.ProjectDto;
+import com.nievierov.server.dto.ProjectUpdatedDto;
+import com.nievierov.server.entity.Project;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;

@@ -1,17 +1,13 @@
-package com.nievierov.audio_server.controller;
+package com.nievierov.server.controller;
 
-import com.nievierov.audio_server.dto.ProjectDto;
-import com.nievierov.audio_server.dto.ProjectUpdatedDto;
-import com.nievierov.audio_server.entity.Project;
-import com.nievierov.audio_server.mapper.ProjectMapper;
-import com.nievierov.audio_server.service.ProjectService;
+import com.nievierov.server.dto.ProjectDto;
+import com.nievierov.server.dto.ProjectUpdatedDto;
+import com.nievierov.server.entity.Project;
+import com.nievierov.server.mapper.ProjectMapper;
+import com.nievierov.server.service.ProjectService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.UUID;
 

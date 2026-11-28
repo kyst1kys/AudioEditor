@@ -1,6 +1,6 @@
-package com.nievierov.audio_server.repository;
+package com.nievierov.server.repository;
 
-import com.nievierov.audio_server.entity.AudioTrack;
+import com.nievierov.server.entity.AudioTrack;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

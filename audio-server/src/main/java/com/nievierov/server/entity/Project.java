@@ -1,4 +1,4 @@
-package com.nievierov.audio_server.entity;
+package com.nievierov.server.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

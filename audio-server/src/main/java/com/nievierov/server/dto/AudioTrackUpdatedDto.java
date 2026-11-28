@@ -1,4 +1,4 @@
-package com.nievierov.audio_server.dto;
+package com.nievierov.server.dto;
 
 public record AudioTrackUpdatedDto(
         Double volume,

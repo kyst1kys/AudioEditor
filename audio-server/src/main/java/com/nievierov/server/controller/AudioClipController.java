@@ -1,10 +1,10 @@
-package com.nievierov.audio_server.controller;
+package com.nievierov.server.controller;
 
-import com.nievierov.audio_server.dto.AudioClipDto;
-import com.nievierov.audio_server.dto.AudioClipUpdatedDto;
-import com.nievierov.audio_server.entity.AudioClip;
-import com.nievierov.audio_server.mapper.AudioClipMapper;
-import com.nievierov.audio_server.service.AudioClipService;
+import com.nievierov.server.dto.AudioClipDto;
+import com.nievierov.server.dto.AudioClipUpdatedDto;
+import com.nievierov.server.entity.AudioClip;
+import com.nievierov.server.mapper.AudioClipMapper;
+import com.nievierov.server.service.AudioClipService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 

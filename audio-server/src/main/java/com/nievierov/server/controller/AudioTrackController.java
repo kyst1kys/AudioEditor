@@ -1,9 +1,9 @@
-package com.nievierov.audio_server.controller;
+package com.nievierov.server.controller;
 
-import com.nievierov.audio_server.dto.AudioTrackDto;
-import com.nievierov.audio_server.dto.AudioTrackUpdatedDto;
-import com.nievierov.audio_server.mapper.AudioTrackMapper;
-import com.nievierov.audio_server.service.AudioTrackService;
+import com.nievierov.server.dto.AudioTrackDto;
+import com.nievierov.server.dto.AudioTrackUpdatedDto;
+import com.nievierov.server.mapper.AudioTrackMapper;
+import com.nievierov.server.service.AudioTrackService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 

@@ -1,8 +1,8 @@
-package com.nievierov.audio_server.mapper;
+package com.nievierov.server.mapper;
 
-import com.nievierov.audio_server.dto.AudioClipDto;
-import com.nievierov.audio_server.dto.AudioClipUpdatedDto;
-import com.nievierov.audio_server.entity.AudioClip;
+import com.nievierov.server.dto.AudioClipDto;
+import com.nievierov.server.dto.AudioClipUpdatedDto;
+import com.nievierov.server.entity.AudioClip;
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")

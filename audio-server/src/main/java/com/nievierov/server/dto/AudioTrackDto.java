@@ -1,4 +1,4 @@
-package com.nievierov.audio_server.dto;
+package com.nievierov.server.dto;
 
 import java.util.UUID;
 
