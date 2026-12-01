@@ -9,7 +9,7 @@ public class HelloApplication extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/main-view.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/project-tab.fxml"));
         Scene scene = new Scene(loader.load());
         stage.setTitle("DAW Client — MVC Architecture (FXML)");
         stage.setScene(scene);

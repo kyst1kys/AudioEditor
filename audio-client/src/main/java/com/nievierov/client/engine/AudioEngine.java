@@ -1,13 +1,19 @@
 package com.nievierov.client.engine;
 
+import com.nievierov.client.dto.AudioClipDto;
+import com.nievierov.client.dto.AudioTrackDto;
+import com.nievierov.client.session.DawObserver;
+import com.nievierov.client.session.DawSession;
+import javafx.application.Platform;
 import lombok.Getter;
 
 import javax.sound.sampled.*;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class AudioEngine {
+public class AudioEngine implements DawObserver {
     private static final AudioEngine INSTANCE = new AudioEngine();
 
     private final ExecutorService audioExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -21,14 +27,63 @@ public class AudioEngine {
     @Getter
     private volatile boolean isPlaying = false;
 
+    private volatile AudioTrack currentEngineTrack;
+
     private SourceDataLine audioLine;
 
     private AudioEngine() {
+        DawSession.getInstance().addObserver(this);
         System.out.println("[AudioEngine] Singleton-екземпляр ініціалізовано.");
     }
 
     public static AudioEngine getInstance() {
         return INSTANCE;
+    }
+
+    @Override
+    public void onTrackUpdated(AudioTrackDto trackDto) {
+        // Оновлюємо Mute/гучність ТІЛЬКИ якщо ця доріжка прямо зараз грає
+        if (isPlaying && currentEngineTrack != null && trackDto != null && trackDto.id().equals(currentEngineTrack.getId())) {
+            currentEngineTrack.setIsMuted(trackDto.isMuted());
+            currentEngineTrack.setVolume(trackDto.volume());
+        }
+    }
+
+    public void playFromSession() {
+        DawSession session = DawSession.getInstance();
+        AudioTrackDto trackDto = session.getCurrentAudioTrack();
+        List<AudioClipDto> clipDtos = session.getAudioClipDtos();
+
+        if (trackDto == null || clipDtos.isEmpty()) {
+            Platform.runLater(() -> session.setPlaying(false));
+            return;
+        }
+
+        // Збираємо доменні об'єкти рушія ОДИН РАЗ перед стартом звуку
+        // коли буде мікшер, будемо створювати список доріжок, щоб передавати його у play
+        AudioTrack audioTrack = buildAudioTrack(trackDto, clipDtos);
+
+        play(audioTrack);
+    }
+
+    private AudioTrack buildAudioTrack(AudioTrackDto trackDto, List<AudioClipDto> clipDtos) {
+        AudioTrack audioTrack = new AudioTrack();
+        audioTrack.setId(trackDto.id());
+        audioTrack.setVolume(trackDto.volume());
+        audioTrack.setIsMuted(trackDto.isMuted());
+
+        for (AudioClipDto dto : clipDtos) {
+            AudioClip clip = new AudioClip(dto.sourceFilePath());
+            clip.setId(dto.id());
+            clip.setStartTimeMs(dto.startTimeMs());
+            clip.setStartOffsetMs(dto.startOffsetMs());
+            if (dto.durationMs() != null && dto.durationMs() > 0) {
+                clip.setDurationMs(dto.durationMs());
+            }
+            audioTrack.addClip(clip);
+        }
+
+        return audioTrack;
     }
 
     // в майбутньому будемо передавати трек, утворений аудіомікшером
@@ -37,21 +92,23 @@ public class AudioEngine {
             stop();
         }
 
-        if (audioTrack.getAudioClips().isEmpty()) {
+        if (audioTrack == null || audioTrack.getAudioClips().isEmpty()) {
             System.out.println("[AudioEngine] На доріжці немає кліпів для відтворення.");
+            Platform.runLater(() -> DawSession.getInstance().setPlaying(false));
             return;
         }
 
-        isPlaying = true;
+        this.currentEngineTrack = audioTrack;
+        this.isPlaying = true;
         audioExecutor.submit(() -> runPlayback(audioTrack));
     }
-
     public void stop() {
         isPlaying = false;
         if (audioLine != null) {
             audioLine.stop();
             audioLine.close();
         }
+        currentEngineTrack = null;
     }
 
     public void runPlayback(AudioTrack audioTrack) {
@@ -98,13 +155,17 @@ public class AudioEngine {
             } catch (Exception e) {
                 System.err.println("[AudioEngine] Помилка під час відтворення кліпу: " + e.getMessage());
                 isPlaying = false;
+                currentEngineTrack = null;
+                Platform.runLater(() -> DawSession.getInstance().setPlaying(false));
             }
         }
 
         // Зупиняємо загальний статус тільки після того, як програли всі кліпи
         if (isPlaying) {
             isPlaying = false;
+            currentEngineTrack = null;
             System.out.println("[AudioEngine] Відтворення всіх кліпів на доріжці завершено.");
+            Platform.runLater(() -> DawSession.getInstance().setPlaying(false));
         }
     }
 }

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.nievierov.client.controller.WorkspaceController"
+            prefWidth="920.0" prefHeight="560.0">
+
+    <padding>
+        <Insets top="14" right="14" bottom="14" left="14"/>
+    </padding>
+
+    <!-- ВЕРХНЯ ПАНЕЛЬ: Проєкт та плеєр -->
+    <top>
+        <HBox spacing="12" alignment="CENTER_LEFT" style="-fx-padding: 0 0 12 0; -fx-border-color: transparent transparent #cccccc transparent;">
+            <Button text="← До проєктів" onAction="#handleBackToProjects"/>
+            <Label fx:id="projectTitleLabel" text="Проєкт: ..." style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Label fx:id="playbackStatusLabel" text="■ Зупинено" style="-fx-font-weight: bold; -fx-text-fill: #666666;"/>
+            <Button fx:id="playToggleButton" text="▶ Play доріжку" onAction="#handleTogglePlay" style="-fx-font-weight: bold;"/>
+        </HBox>
+    </top>
+
+    <!-- ЦЕНТР: Доріжки проєкту -->
+    <center>
+        <VBox spacing="10">
+            <BorderPane.margin>
+                <Insets top="12" right="14"/>
+            </BorderPane.margin>
+
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Аудіодоріжки" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="+ Додати доріжку" onAction="#handleCreateTrack" style="-fx-font-weight: bold;"/>
+            </HBox>
+
+            <ListView fx:id="tracksListView" VBox.vgrow="ALWAYS"/>
+
+            <HBox spacing="8">
+                <Button text="Mute / Unmute" onAction="#handleToggleMute"/>
+                <Button text="Видалити доріжку" onAction="#handleDeleteTrack" style="-fx-text-fill: #b00020;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Оновити" onAction="#handleRefreshTracks"/>
+            </HBox>
+        </VBox>
+    </center>
+
+    <!-- ПРАВА ЧАСТИНА: Кліпи вибраної доріжки -->
+    <right>
+        <VBox spacing="10" prefWidth="360.0" style="-fx-border-color: #cccccc; -fx-border-radius: 6; -fx-padding: 12;">
+            <BorderPane.margin>
+                <Insets top="12"/>
+            </BorderPane.margin>
+
+            <Label text="Кліпи активної доріжки" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+            <Label fx:id="selectedTrackLabel" text="Доріжку не обрано" wrapText="true" style="-fx-text-fill: #333333;"/>
+
+            <Separator/>
+
+            <Button fx:id="addClipButton" text="+ Додати аудіофайл (.wav)" onAction="#handleAddClip"
+                    disable="true" maxWidth="Infinity" style="-fx-font-weight: bold;"/>
+
+            <ListView fx:id="clipsListView" VBox.vgrow="ALWAYS"/>
+
+            <Button fx:id="deleteClipButton" text="Видалити обраний кліп" onAction="#handleDeleteClip"
+                    disable="true" maxWidth="Infinity" style="-fx-text-fill: #b00020;"/>
+        </VBox>
+    </right>
+
+    <!-- НИЗ: Статус-бар -->
+    <bottom>
+        <Label fx:id="statusLabel" text="Робочий простір завантажено" style="-fx-text-fill: #555555;">
+            <BorderPane.margin>
+                <Insets top="10"/>
+            </BorderPane.margin>
+        </Label>
+    </bottom>
+
+</BorderPane>
