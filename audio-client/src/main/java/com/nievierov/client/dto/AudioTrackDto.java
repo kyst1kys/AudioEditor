@@ -7,8 +7,8 @@ import java.util.UUID;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record AudioTrackDto(
         Long id,
-        double volume,
-        boolean isMuted,
+        Double volume,
+        Boolean isMuted,
         UUID projectId
 ) {
 }
